@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>감상 아카이브</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>감상 아카이브</h1>
+        <p>책과 영화의 진행상황, 감상문, 기분을 한눈에</p>
+      </div>
+      <button id="openItemModalBtn" class="btn btn-primary">+ 작품 추가</button>
+    </header>
+
+    <main class="container">
+      <section class="view-tabs">
+        <button id="tabArchive" class="tab-btn active">아카이브</button>
+        <button id="tabInsights" class="tab-btn">인사이트</button>
+      </section>
+
+      <section id="archiveView">
+        <section class="stats" id="stats"></section>
+
+        <section class="controls">
+          <label>
+            타입
+            <select id="filterType">
+              <option value="all">전체</option>
+              <option value="book">책</option>
+              <option value="movie">영화</option>
+            </select>
+          </label>
+
+          <label>
+            상태
+            <select id="filterStatus">
+              <option value="all">전체</option>
+              <option value="wishlist">위시리스트</option>
+              <option value="in_progress">진행중</option>
+              <option value="completed">완료</option>
+              <option value="paused">중단</option>
+            </select>
+          </label>
+
+          <label class="search-wrap">
+            검색
+            <input id="searchInput" type="search" placeholder="제목 검색" />
+          </label>
+
+          <label class="search-wrap">
+            장르
+            <input id="filterGenre" type="search" placeholder="예: SF, 문학" />
+          </label>
+        </section>
+
+        <section id="cards" class="cards"></section>
+        <p id="emptyState" class="empty hidden">아직 기록된 작품이 없습니다. 첫 작품을 추가해 보세요.</p>
+      </section>
+
+      <section id="insightView" class="hidden">
+        <section class="chart-panel">
+          <h2>완료 통계 필터</h2>
+          <div class="insight-filters">
+            <label>
+              연도
+              <select id="insightYear"></select>
+            </label>
+            <label>
+              월
+              <select id="insightMonth">
+                <option value="all">전체</option>
+                <option value="1">1월</option>
+                <option value="2">2월</option>
+                <option value="3">3월</option>
+                <option value="4">4월</option>
+                <option value="5">5월</option>
+                <option value="6">6월</option>
+                <option value="7">7월</option>
+                <option value="8">8월</option>
+                <option value="9">9월</option>
+                <option value="10">10월</option>
+                <option value="11">11월</option>
+                <option value="12">12월</option>
+              </select>
+            </label>
+          </div>
+          <div id="completionStats" class="stats stats-compact"></div>
+          <div id="monthlyBreakdown" class="monthly-breakdown"></div>
+          <section class="report-grid">
+            <article class="report-card">
+              <h3>장르 비율 (필터 기준)</h3>
+              <div id="genreBreakdown" class="genre-breakdown"></div>
+            </article>
+            <article class="report-card">
+              <h3>월별 완독 트렌드</h3>
+              <div id="completionTrend" class="completion-trend"></div>
+            </article>
+          </section>
+        </section>
+        <section id="insightStats" class="stats"></section>
+        <section class="chart-panel">
+          <h2>기분 분포</h2>
+          <div id="moodChart" class="mood-chart"></div>
+        </section>
+        <section class="calendar-panel">
+          <div class="calendar-head">
+            <h2 id="calendarTitle">월별 기록</h2>
+            <div class="calendar-actions">
+              <button id="prevMonthBtn" class="btn">이전달</button>
+              <button id="nextMonthBtn" class="btn">다음달</button>
+            </div>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <p class="calendar-legend">
+            <span class="dot start-dot"></span> 시작
+            <span class="dot finish-dot"></span> 완료
+            <span class="dot review-dot"></span> 감상
+          </p>
+          <section id="dayDetail" class="day-detail">
+            <h3>날짜를 선택하면 상세가 표시됩니다.</h3>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <div id="typePickerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="typePickerTitle">
+      <div class="modal-content type-picker-content">
+        <div class="modal-header">
+          <h2 id="typePickerTitle">어떤 작품을 추가할까요?</h2>
+          <button class="icon-btn" data-close="typePickerModal">✕</button>
+        </div>
+        <div class="type-picker-options">
+          <button type="button" id="pickBookBtn" class="btn btn-primary">책 추가</button>
+          <button type="button" id="pickMovieBtn" class="btn">영화 추가</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="itemModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="itemModalTitle">작품 추가</h2>
+          <button class="icon-btn" data-close="itemModal">✕</button>
+        </div>
+
+        <form id="itemForm" class="form-grid">
+          <input type="hidden" id="itemId" />
+
+          <div class="search-assist">
+            <label>
+              작품 검색으로 자동 입력
+              <div class="search-assist-row">
+                <input id="lookupInput" type="search" maxlength="120" placeholder="책/영화 제목 검색" />
+                <button type="button" id="lookupBtn" class="btn">검색</button>
+              </div>
+            </label>
+            <div id="lookupResults" class="lookup-results hidden"></div>
+          </div>
+
+          <div id="barcodeSection" class="search-assist">
+            <label>
+              바코드로 책 등록 (책 타입 전용)
+              <div class="search-assist-row">
+                <button type="button" id="startScanBtn" class="btn">스캔 시작</button>
+                <button type="button" id="stopScanBtn" class="btn">스캔 중지</button>
+              </div>
+            </label>
+            <video id="scanVideo" class="scan-video hidden" autoplay muted playsinline></video>
+            <label>
+              카메라가 안 잡히면 바코드 사진 업로드
+              <input id="barcodeImageInput" type="file" accept="image/*" />
+            </label>
+            <div class="search-assist-row">
+              <input id="isbnInput" type="text" maxlength="20" placeholder="ISBN 또는 바코드 숫자 입력" />
+              <button type="button" id="isbnLookupBtn" class="btn">ISBN 조회</button>
+            </div>
+            <p id="scanStatus" class="scan-status">대기 중</p>
+          </div>
+
+          <label>
+            타입
+            <select id="itemType" required>
+              <option value="book">책</option>
+              <option value="movie">영화</option>
+            </select>
+          </label>
+
+          <label>
+            제목
+            <input id="itemTitle" type="text" required maxlength="120" placeholder="작품 제목" />
+          </label>
+
+          <label>
+            표지/포스터 URL
+            <div class="search-assist-row">
+              <input id="itemCoverUrl" type="url" placeholder="https://..." />
+              <button type="button" id="coverLookupBtn" class="btn">커버 자동 찾기</button>
+            </div>
+            <small id="coverLookupStatus" class="scan-status">제목 기준으로 자동 검색할 수 있습니다.</small>
+          </label>
+
+          <label>
+            장르 (쉼표로 구분)
+            <input id="itemGenres" type="text" maxlength="120" placeholder="예: 문학, 성장, SF" />
+          </label>
+
+          <label>
+            상태
+            <select id="itemStatus" required>
+              <option value="wishlist">위시리스트</option>
+              <option value="in_progress">진행중</option>
+              <option value="completed">완료</option>
+              <option value="paused">중단</option>
+            </select>
+          </label>
+
+          <label>
+            진행률 (0~100)
+            <input id="itemProgress" type="number" min="0" max="100" value="0" required />
+          </label>
+
+          <label>
+            시작일
+            <input id="itemStartedAt" type="date" required />
+          </label>
+
+          <label>
+            리마인더 날짜
+            <input id="itemReminderAt" type="date" />
+          </label>
+
+          <label>
+            완료일
+            <input id="itemFinishedAt" type="date" />
+          </label>
+
+          <div class="form-actions">
+            <button type="button" id="deleteItemBtn" class="btn btn-danger hidden">삭제</button>
+            <button type="submit" class="btn btn-primary">저장</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="detailModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+      <div class="modal-content detail-modal-content">
+        <div class="modal-header">
+          <h2 id="detailTitle">상세</h2>
+          <button class="icon-btn" data-close="detailModal">✕</button>
+        </div>
+
+        <section id="detailBody" class="detail-body"></section>
+
+        <section class="review-section">
+          <h3>집중 타이머</h3>
+          <div class="timer-row">
+            <label>
+              분
+              <input id="focusMinutesInput" type="number" min="1" max="180" value="25" />
+            </label>
+            <button type="button" id="startFocusBtn" class="btn">시작</button>
+            <button type="button" id="stopFocusBtn" class="btn">중지</button>
+            <strong id="focusTimerDisplay">25:00</strong>
+          </div>
+          <p id="focusSummary" class="scan-status">누적 집중 시간: 0분</p>
+        </section>
+
+        <section class="review-section">
+          <h3>감상 기록 남기기</h3>
+          <form id="reviewForm" class="review-form">
+            <input type="hidden" id="reviewItemId" />
+            <label>
+              별점
+              <select id="reviewRating" required>
+                <option value="5">★★★★★ (5)</option>
+                <option value="4">★★★★☆ (4)</option>
+                <option value="3">★★★☆☆ (3)</option>
+                <option value="2">★★☆☆☆ (2)</option>
+                <option value="1">★☆☆☆☆ (1)</option>
+              </select>
+            </label>
+            <label>
+              기분
+              <select id="reviewMood" required>
+                <option value="great">😄 좋음</option>
+                <option value="good">🙂 괜찮음</option>
+                <option value="neutral">😐 보통</option>
+                <option value="sad">😢 아쉬움</option>
+              </select>
+            </label>
+            <label>
+              감상문
+              <textarea id="reviewComment" rows="3" maxlength="600" required placeholder="이번 감상 포인트를 남겨보세요"></textarea>
+            </label>
+            <label>
+              인상 깊은 문장/장면
+              <input id="reviewHighlight" type="text" maxlength="180" placeholder="기억하고 싶은 한 줄" />
+            </label>
+            <label class="inline-check">
+              <input id="reviewSpoiler" type="checkbox" />
+              스포일러 포함
+            </label>
+            <button type="button" id="generateTemplateBtn" class="btn">회고 템플릿 생성</button>
+            <button type="submit" class="btn btn-primary">감상 저장</button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js?v=20260217d"></script>
+  </body>
+</html>

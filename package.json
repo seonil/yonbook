@@ -1,0 +1,27 @@
+{
+  "name": "younseok",
+  "version": "1.0.0",
+  "description": "책/영화 감상문과 진행상황을 기록하는 로컬 웹앱입니다.",
+  "scripts": {
+    "dev": "vite --host --port 5173 --strictPort",
+    "up": "bash scripts/dev-up.sh",
+    "down": "bash scripts/dev-down.sh",
+    "doctor": "bash scripts/dev-doctor.sh",
+    "mobile": "bash scripts/mobile-dev.sh",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy:setup": "bash deploy/remote-setup.sh",
+    "deploy:push": "bash deploy/deploy.sh",
+    "db:tunnel": "bash deploy/db-tunnel.sh",
+    "db:restore": "bash deploy/db-restore.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "vite": "^7.3.1"
+  },
+  "dependencies": {
+    "@zxing/browser": "^0.1.5"
+  }
+}
